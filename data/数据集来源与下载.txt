@@ -1,0 +1,5 @@
+实验数据来源于 Google 提供的 Mini Speech Commands 数据集，下载地址为 https://storage.googleapis.com/download.tensorflow.org/data/mini_speech_commands.zip。该数据集包含多个短时英文语音命令的 `.wav` 音频文件。本实验只选取其中的 yes、no、up、down、stop 和 go 六类语音命令作为研究对象，其他类别不参与本实验。
+
+在本实验中，程序会从上述六个类别中分别选取最多 200 条语音样本，共计最多 1200 条样本。数据在程序运行过程中会按照 70%、15%、15% 的比例划分为训练集、验证集和测试集，并采用分层划分方式，以保证不同类别在各数据子集中的比例基本一致。在当前实验设置下，每个类别包含 140 条训练样本、30 条验证样本和 30 条测试样本。
+
+当然，最省事的方法是直接运行我的 run_all.py 程序。该程序会根据预先配置好的数据集地址自动检查或下载 Mini Speech Commands 数据集，并在程序中只选取 yes、no、up、down、stop 和 go 六类语音命令作为实验数据。

@@ -1,0 +1,6 @@
+metric,value
+test_accuracy,0.65
+best_val_accuracy,0.6833333333333333
+num_train_samples,840.0
+num_val_samples,180.0
+num_test_samples,180.0
