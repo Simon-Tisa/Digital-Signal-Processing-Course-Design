@@ -25,6 +25,7 @@ from config import (
 from src.dataset import create_data_loader
 from src.feature_extraction import build_feature_dataset
 from src.model import build_model
+from src.split_paths import resolve_clip_path
 from src.train import get_device, predict
 from src.visualization import plot_confusion_matrix
 
@@ -67,7 +68,7 @@ def load_test_split(split_csv_path=DATA_SPLIT_PATH):
     if test_df.empty:
         raise ValueError(f"No test rows found in split CSV: {split_csv_path}")
 
-    test_paths = test_df["file_path"].astype(str).tolist()
+    test_paths = test_df["file_path"].map(resolve_clip_path).tolist()
     test_labels = test_df["label"].astype(int).tolist()
     return test_paths, test_labels
 

@@ -16,6 +16,7 @@ from config import (
     RAW_DATA_DIR,
     TABLE_DIR,
 )
+from src.split_paths import portable_clip_path, resolve_clip_path
 
 
 def scan_dataset(data_dir=RAW_DATA_DIR, class_names=CLASS_NAMES, max_samples_per_class=MAX_SAMPLES_PER_CLASS):
@@ -97,7 +98,7 @@ def save_split_info(
         ("test", test_paths, test_labels),
     ]:
         rows.extend(
-            {"split": split_name, "file_path": file_path, "label": int(label)}
+            {"split": split_name, "file_path": portable_clip_path(file_path), "label": int(label)}
             for file_path, label in zip(paths, labels)
         )
 
@@ -118,9 +119,9 @@ def load_or_create_splits():
         val_df = df[df["split"] == "validation"]
         test_df = df[df["split"] == "test"]
 
-        train_paths = train_df["file_path"].astype(str).tolist()
-        val_paths = val_df["file_path"].astype(str).tolist()
-        test_paths = test_df["file_path"].astype(str).tolist()
+        train_paths = train_df["file_path"].map(resolve_clip_path).tolist()
+        val_paths = val_df["file_path"].map(resolve_clip_path).tolist()
+        test_paths = test_df["file_path"].map(resolve_clip_path).tolist()
         train_labels = train_df["label"].astype(int).tolist()
         val_labels = val_df["label"].astype(int).tolist()
         test_labels = test_df["label"].astype(int).tolist()

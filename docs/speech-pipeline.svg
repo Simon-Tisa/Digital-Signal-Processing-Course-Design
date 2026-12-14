@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="256" viewBox="0 0 1080 256" role="img" aria-labelledby="title">
+<title id="title">Six speech commands from 52 MFCC features</title>
+<defs><linearGradient id="bg" x2="1" y2=".4"><stop stop-color="#0b1b33"/><stop offset="1" stop-color="#122d50"/></linearGradient><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.1" fill="#98cded" opacity=".13"/></pattern></defs>
+<rect width="1080" height="256" fill="url(#bg)" rx="20"/><rect width="1080" height="256" fill="url(#gr)" rx="20"/>
+<g font-family="Inter, -apple-system, Helvetica, Arial, sans-serif" text-anchor="middle" fill="#e1f0ff">
+<text x="36" y="49" fill="#71e1d7" font-size="19" font-weight="700" text-anchor="start" letter-spacing="2.4">SPEECH COMMANDS</text>
+<text x="1041" y="49" fill="#cbddf4" font-size="21" font-weight="500" text-anchor="end" >From audio to six class scores</text>
+<rect x="37" y="89" width="157" height="116" fill="#182e4a" stroke="#3b5e7c" stroke-width="1.6" rx="12"/>
+<text x="115.5" y="142" fill="#e1f0ff" font-size="24" font-weight="650" text-anchor="middle" >16 kHz</text>
+<text x="115.5" y="176" fill="#c6dbf0" font-size="21" font-weight="450" text-anchor="middle" >1 s clip</text>
+<path d="M198 147H229m-8-7l8 7-8 7" fill="none" stroke="#92cde3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="238" y="89" width="162" height="116" fill="#182e4a" stroke="#3b5e7c" stroke-width="1.6" rx="12"/>
+<text x="319" y="142" fill="#e1f0ff" font-size="24" font-weight="650" text-anchor="middle" >13 MFCCs</text>
+<text x="319" y="176" fill="#c6dbf0" font-size="21" font-weight="450" text-anchor="middle" >per frame</text>
+<path d="M404 147H435m-8-7l8 7-8 7" fill="none" stroke="#92cde3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="443" y="89" width="168" height="116" fill="#113f50" stroke="#35b9b2" stroke-width="1.6" rx="12"/>
+<text x="527" y="142" fill="#99f3e5" font-size="24" font-weight="650" text-anchor="middle" >52 features</text>
+<text x="527" y="176" fill="#c6dbf0" font-size="21" font-weight="450" text-anchor="middle" >4 statistics</text>
+<path d="M615 147H646m-8-7l8 7-8 7" fill="none" stroke="#92cde3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="655" y="89" width="183" height="116" fill="#182e4a" stroke="#3b5e7c" stroke-width="1.6" rx="12"/>
+<text x="746.5" y="142" fill="#e1f0ff" font-size="24" font-weight="650" text-anchor="middle" >MLP</text>
+<text x="746.5" y="176" fill="#c6dbf0" font-size="21" font-weight="450" text-anchor="middle" >128 → 64</text>
+<path d="M842 147H873m-8-7l8 7-8 7" fill="none" stroke="#92cde3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="881" y="89" width="163" height="116" fill="#243864" stroke="#8396d4" stroke-width="1.6" rx="12"/>
+<text x="962.5" y="142" fill="#e1f0ff" font-size="24" font-weight="650" text-anchor="middle" >6 logits</text>
+<text x="962.5" y="176" fill="#c6dbf0" font-size="21" font-weight="450" text-anchor="middle" >argmax</text>
+</g>
+</svg>
