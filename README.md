@@ -20,7 +20,32 @@ The model recognized **117 of 180 test clips (65.0%)**. It identified 28 of 30 e
 
 I used 200 clips per class from Mini Speech Commands. The [split](outputs/tables/data_split.csv) is stratified by command at the **clip level** (840 training, 180 validation and 180 test clips, seed 42).
 
-Of the 121 distinct speaker IDs in the test set, 105 also appear in the training set. Those IDs account for 161 test clips. This score measures performance on held-out recordings. Evaluating generalization to new voices would require holding out entire speakers.
+Of the 121 test speakers, 105 also appear in training. Together they account for 161 test clips. Only **19 of 180** test recordings come from voices the classifier never heard during training.
+
+![The original clip split has 19 of 180 test clips from new speakers. The speaker holdout has 176 of 176.](docs/speaker-audit.svg)
+
+To test recognition on new voices, I added a [speaker holdout](src/speaker_audit.py) using the same 1,200 recordings. Each of the 350 speakers belongs to a single partition. The bars show how the two splits differ. **The 65.0% accuracy applies only to the original clip split.** The speaker holdout has no reported accuracy yet.
+
+<details>
+<summary>Verify the counts offline or train on the speaker holdout</summary>
+
+Run the audit from the repository root with Python's standard library. It reads the saved CSV without downloading audio, training a model or writing any files.
+
+```bash
+python -m src.speaker_audit
+python -m unittest discover -s tests -p 'test_speaker_audit.py'
+```
+
+The audit takes the speaker ID before `_nohash_` in each filename and sorts the IDs by SHA-256 of `42:<speaker_id>`. The first 52 speakers form the test set, the next 52 form the validation set and the remaining 246 form the training set. All six commands appear in each partition. The resulting split contains 846 training, 178 validation and 176 test clips.
+
+For a fresh model, install the dependencies and download the data as described below. Then run these commands in Bash. Each command uses `outputs/speaker_holdout/` for the manifest, features, scaler, checkpoint and evaluation files, keeping the original results intact.
+
+```bash
+DSP_SPLIT=speaker python -m src.train
+DSP_SPLIT=speaker python -m src.evaluate
+```
+
+</details>
 
 ## From waveform to features
 
@@ -70,7 +95,7 @@ python -m src.evaluate
 
 - **Data.** The downloader extracts the six class folders under `data/speech_commands/`. For manual setup, download the [Mini Speech Commands ZIP](https://storage.googleapis.com/download.tensorflow.org/data/mini_speech_commands.zip) and place the class folders there.
 - **Split paths.** CSV entries use `class/filename.wav` relative to that folder. Both training and evaluation also recognize older manifests that contain absolute paths ending in `speech_commands/class/filename.wav`.
-- **Caching.** Training reuses feature arrays in `outputs/features/`. Move existing `.npz` files aside before changing the split or feature settings so the next run rebuilds them. Standalone evaluation re-extracts features directly from the WAV files.
+- **Caching.** Training keeps new arrays in `features/cache/` inside the active output directory. It checks the ordered paths, audio contents, labels, extraction settings and library versions before reuse. The archived arrays remain intact. Standalone evaluation re-extracts features directly from the WAV files.
 
 [Configuration](config.py) · [Data loader](src/data_loader.py) · [Training](src/train.py) · [Evaluation](src/evaluate.py)
 
@@ -90,6 +115,7 @@ Digital-Signal-Processing-Course-Design/
 │   ├── download_data.py
 │   ├── data_loader.py
 │   ├── split_paths.py
+│   ├── speaker_audit.py
 │   ├── preprocessing.py
 │   ├── feature_extraction.py
 │   ├── visualization.py

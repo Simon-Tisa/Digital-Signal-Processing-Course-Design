@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
+from zipfile import BadZipFile
 
 import librosa
 import numpy as np
@@ -20,6 +23,7 @@ from config import (
     SAMPLE_RATE,
     STATISTICS,
     TABLE_DIR,
+    TARGET_LENGTH,
     WIN_LENGTH,
     WINDOW,
 )
@@ -95,44 +99,50 @@ def extract_features_from_file(file_path) -> np.ndarray:
     return mfcc_to_statistical_features(mfcc)
 
 
-def _cache_path(cache_name: str) -> Path:
-    suffix = "" if cache_name.endswith(".npz") else ".npz"
-    return FEATURE_DIR / f"{cache_name}{suffix}"
+def _feature_key(paths, labels):
+    """Bind a cache to every ordered input, label and relevant extraction setting."""
+    settings = (
+        "mfcc-v1", SAMPLE_RATE, TARGET_LENGTH, N_FFT, WIN_LENGTH, HOP_LENGTH,
+        WINDOW, N_MELS, N_MFCC, STATISTICS, INPUT_DIM, librosa.__version__, np.__version__,
+    )
+    digest = hashlib.sha256(json.dumps(settings).encode())
+    for path, label in zip(paths, labels):
+        digest.update(json.dumps([str(path.resolve()), int(label)]).encode())
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
 
 
 def build_feature_dataset(file_paths, labels, cache_name=None):
-    """Build a feature matrix X and label vector y, optionally using an .npz cache."""
-    FEATURE_DIR.mkdir(parents=True, exist_ok=True)
+    """Load only matching features. Any failed extraction aborts the run."""
+    paths = [Path(p) for p in file_paths]
+    y = np.asarray(list(labels), dtype=np.int64)
+    if y.shape != (len(paths),):
+        raise ValueError("Each audio path must have exactly one label")
+
     if cache_name is not None:
-        cache_file = _cache_path(cache_name)
+        # Keep historical, unkeyed .npz files intact in the parent directory.
+        cache_dir = FEATURE_DIR / "cache"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cache_file = cache_dir / (Path(cache_name).stem + ".npz")
+        key = _feature_key(paths, y)
         if cache_file.exists():
-            data = np.load(cache_file)
-            print(f"Loaded cached features from: {cache_file}")
-            return data["X"].astype(np.float32), data["y"].astype(np.int64)
+            try:
+                with np.load(cache_file, allow_pickle=False) as data:
+                    if data["key"].item() == key and np.array_equal(data["y"], y):
+                        X = data["X"]
+                        if X.shape == (len(paths), INPUT_DIM):
+                            print(f"Loaded cached features from: {cache_file}")
+                            return X.astype(np.float32), y
+            except (OSError, ValueError, KeyError, EOFError, BadZipFile):
+                print(f"Rebuilding unreadable feature cache: {cache_file}")
 
-    features = []
-    valid_labels = []
-    iterator = tqdm(list(zip(file_paths, labels)), desc="Extracting MFCC statistical features")
-    for file_path, label in iterator:
-        try:
-            feature_vector = extract_features_from_file(file_path)
-            features.append(feature_vector)
-            valid_labels.append(int(label))
-        except Exception as exc:
-            print(f"Warning: skipped file {file_path}: {exc}")
-
-    if features:
-        X = np.vstack(features).astype(np.float32)
-        y = np.asarray(valid_labels, dtype=np.int64)
-    else:
-        X = np.empty((0, INPUT_DIM), dtype=np.float32)
-        y = np.empty((0,), dtype=np.int64)
+    X = np.empty((len(paths), INPUT_DIM), dtype=np.float32)
+    for i, path in enumerate(tqdm(paths, desc="Extracting MFCC statistical features")):
+        X[i] = extract_features_from_file(path)
 
     if cache_name is not None:
-        cache_file = _cache_path(cache_name)
-        np.savez_compressed(cache_file, X=X, y=y)
+        np.savez_compressed(cache_file, key=key, X=X, y=y)
         print(f"Saved feature cache to: {cache_file}")
-
     return X, y
 
 

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 266" width="1080" height="266" role="img" aria-labelledby="title desc">
+  <title id="title">How many test recordings come from new speakers?</title>
+  <desc id="desc">The released split has 19 clips from new speakers and 161 from familiar speakers. Grouping by speaker makes all 176 test clips come from previously unheard voices.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".4">
+      <stop stop-color="#0b1b33"/><stop offset="1" stop-color="#122d50"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="266" rx="20" fill="url(#bg)"/>
+  <g font-family="Inter, -apple-system, Helvetica, Arial, sans-serif" fill="#e1f0ff">
+    <text x="36" y="46" fill="#71e1d7" font-size="19" font-weight="700" letter-spacing="2.4">SPEAKER AUDIT</text>
+    <text x="1044" y="47" text-anchor="end" font-size="23">Test clips from voices absent in training</text>
+    <g font-size="23" font-weight="600">
+      <text x="36" y="116">Clip split</text><text x="36" y="175">Speaker split</text>
+      <text x="1044" y="116" text-anchor="end">19 / 180</text><text x="1044" y="175" text-anchor="end">176 / 176</text>
+    </g>
+    <rect x="237" y="90" width="648" height="32" rx="5" fill="#536f98"/>
+    <rect x="237" y="90" width="68.4" height="32" rx="5" fill="#71e1d7"/>
+    <rect x="237" y="149" width="648" height="32" rx="5" fill="#71e1d7"/>
+    <g font-size="19" fill="#cbddf4">
+      <circle cx="245" cy="226" r="7" fill="#71e1d7"/><text x="263" y="232">New speaker</text>
+      <circle cx="445" cy="226" r="7" fill="#536f98"/><text x="463" y="232">Speaker heard during training</text>
+      <text x="1044" y="232" text-anchor="end">1,200 clips · 350 speakers</text>
+    </g>
+  </g>
+</svg>

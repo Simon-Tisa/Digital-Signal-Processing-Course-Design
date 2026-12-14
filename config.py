@@ -1,5 +1,6 @@
 """Central experiment configuration for the MFCC + MLP speech command project."""
 
+import os
 from pathlib import Path
 
 
@@ -8,6 +9,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DATA_DIR = DATA_DIR / "speech_commands"
 OUTPUT_DIR = PROJECT_ROOT / "outputs"
+CLIP_MANIFEST = OUTPUT_DIR / "tables" / "data_split.csv"
+SPLIT_PROTOCOL = os.environ.get("DSP_SPLIT", "clip")
+if SPLIT_PROTOCOL == "speaker":
+    OUTPUT_DIR = OUTPUT_DIR / "speaker_holdout"
+elif SPLIT_PROTOCOL != "clip":
+    raise ValueError("DSP_SPLIT must be clip or speaker")
 FIGURE_DIR = OUTPUT_DIR / "figures"
 TABLE_DIR = OUTPUT_DIR / "tables"
 MODEL_DIR = OUTPUT_DIR / "models"

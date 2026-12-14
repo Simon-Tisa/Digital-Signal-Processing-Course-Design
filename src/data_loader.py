@@ -14,6 +14,7 @@ from config import (
     MAX_SAMPLES_PER_CLASS,
     RANDOM_SEED,
     RAW_DATA_DIR,
+    SPLIT_PROTOCOL,
     TABLE_DIR,
 )
 from src.split_paths import portable_clip_path, resolve_clip_path
@@ -109,6 +110,10 @@ def save_split_info(
 
 def load_or_create_splits():
     """Load an existing split CSV, or scan and create a new stratified split."""
+    if SPLIT_PROTOCOL == "speaker":
+        from src.speaker_audit import save_holdout
+
+        save_holdout(DATA_SPLIT_PATH)
     if DATA_SPLIT_PATH.exists():
         df = pd.read_csv(DATA_SPLIT_PATH)
         required_columns = {"split", "file_path", "label"}
